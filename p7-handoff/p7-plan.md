@@ -4,16 +4,34 @@
 
 ## Как забрать ветку и открыть PR
 
-Все четыре ветки опубликованы в форке `viteokB/team-water-is-good`. Скачайте или скопируйте свой скрипт из этой папки. В PowerShell перейдите в клон **своего форка** NVKDrive и проверьте `git remote -v`. Адрес push для `origin` должен вести на ваш GitHub-репозиторий. Замените `C:/path/to/p7-handoff` на путь к папке со скриптами и выполните только свою строку.
+Все четыре ветки опубликованы в `viteokB/team-water-is-good`. Для запуска нужны локальный клон **вашего личного форка** и ваш скрипт из таблицы ниже. Например, для Пименова папки могут выглядеть так.
 
-```powershell
-& 'C:/path/to/p7-handoff/publish-viteokB.ps1' -ForkOwner 'viteokB'
-& 'C:/path/to/p7-handoff/publish-pimenov.ps1' -ForkOwner 'elhates13'
-& 'C:/path/to/p7-handoff/publish-zonov.ps1' -ForkOwner 'IvanZonov'
-& 'C:/path/to/p7-handoff/publish-anoshkin.ps1' -ForkOwner 'Tabashi-T'
+```text
+C:\somedir\
+├── publish-pimenov.ps1
+└── team-water-is-good\     ← локальный клон elhates13/team-water-is-good
+    └── .git\
 ```
 
-Скрипт скачивает ветку по SSH и отправляет её в ваш `origin`, сохраняя историю и авторство. При расхождении истории Git остановит операцию. Для viteokB ветка уже опубликована в нужном форке, поэтому можно сразу открыть ссылку на PR.
+1. Если личный форк ещё не склонирован, создайте его на GitHub и склонируйте в `C:\somedir\team-water-is-good`. Если клон уже есть, используйте его путь.
+2. Скачайте свой скрипт в папку рядом с клоном, как в примере. Скрипт также можно хранить в другом месте и запускать по полному пути.
+3. В PowerShell перейдите **внутрь клона**. Проверьте `git remote -v`: строка `origin` с пометкой `(push)` должна указывать на ваш личный форк.
+
+```powershell
+Set-Location 'C:\somedir\team-water-is-good'
+git remote -v
+```
+
+Из этого же каталога выполните только свою строку. `..\` означает, что скрипт лежит на один уровень выше клона.
+
+```powershell
+& ..\publish-viteokB.ps1 -ForkOwner viteokB
+& ..\publish-pimenov.ps1 -ForkOwner elhates13
+& ..\publish-zonov.ps1 -ForkOwner IvanZonov
+& ..\publish-anoshkin.ps1 -ForkOwner Tabashi-T
+```
+
+Скрипт забирает нужную ветку из `viteokB/team-water-is-good` по SSH и отправляет её в `origin` личного клона. История и авторство коммитов сохраняются. Текущая локальная ветка остаётся выбранной. При расхождении истории Git остановит push. После успешного запуска откройте ссылку из таблицы и создайте PR вручную. Для `viteokB` нужная ветка уже опубликована в его форке, поэтому он может сразу открыть ссылку на PR.
 
 | Участник | Скрипт | Ветка | Открыть PR |
 |---|---|---|---|
