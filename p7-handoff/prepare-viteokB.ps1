@@ -49,14 +49,22 @@ try {
         throw 'Could not create a patch with the practice changes.'
     }
 
-    git switch -c $submissionBranch $targetBase
-    if ($LASTEXITCODE -ne 0) { throw "Could not create $submissionBranch." }
-    git apply --check --index $patch
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Patch does not apply to team main. If this is 7.6, check that 7.1 and 7.2 have been merged.'
+    $existingBranch = git branch --list $submissionBranch
+    if ($LASTEXITCODE -ne 0) { throw 'Could not list local branches.' }
+    if ($existingBranch) {
+        git merge-base --is-ancestor $submissionBranch $targetBase
+        if ($LASTEXITCODE -ne 0) { throw "Existing branch $submissionBranch has commits outside team main." }
+        git switch $submissionBranch
+        if ($LASTEXITCODE -ne 0) { throw "Could not switch to $submissionBranch." }
+        git merge --ff-only $targetBase
+        if ($LASTEXITCODE -ne 0) { throw "Could not update $submissionBranch to team main." }
+    } else {
+        git switch -c $submissionBranch $targetBase
+        if ($LASTEXITCODE -ne 0) { throw "Could not create $submissionBranch." }
     }
-    git apply --index $patch
-    if ($LASTEXITCODE -ne 0) { throw 'Could not stage the practice changes.' }
+
+    git apply --3way --index $patch
+    if ($LASTEXITCODE -ne 0) { throw 'Git could not apply the changes cleanly. Inspect git status and resolve any conflicts.' }
     git diff --cached --stat
     if ($LASTEXITCODE -ne 0) { throw 'Could not show staged changes.' }
     Write-Output "Review and test the staged changes on $submissionBranch, then commit with your own Git identity."
