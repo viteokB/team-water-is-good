@@ -17,8 +17,8 @@ public sealed class BookingApiTests(BookingApiFixture fixture) : IClassFixture<B
     [Fact]
     public async Task Health_endpoints_are_ready_with_postgres_without_authentication()
     {
-        using var live = await fixture.Client.GetAsync("/health/live");
-        using var ready = await fixture.Client.GetAsync("/health/ready");
+        using var live = await fixture.Client.GetAsync(new Uri(fixture.Address, "/health/live"));
+        using var ready = await fixture.Client.GetAsync(new Uri(fixture.Address, "/health/ready"));
         Assert.Equal(System.Net.HttpStatusCode.OK, live.StatusCode);
         Assert.Equal(System.Net.HttpStatusCode.OK, ready.StatusCode);
     }
