@@ -16,4 +16,13 @@ dotnet test tests/NVKDrive.Api.IntegrationTests --configuration Release --filter
 - Возможная причина такого прерывания при реальном инциденте — отказ БД во время фиксации. Общий код приложения не показывает, отклонил ли сервер транзакцию или клиент потерял связь после фиксации.
 - Для проверки гипотезы нужны серверная диагностика PostgreSQL вокруг времени ошибки и сверка состояния брони, остатка мест и сохранённого ответа. В тесте причина известна из настройки триггера, а последствия проверяются запросами к БД.
 
-В отчёт практики скопируйте две строки событий и строку итогового статуса из фактического прогона. Команда и ожидаемый результат приведены выше. Фрагмент журнала ещё предстоит получить после запуска Docker.
+Фактический вывод теста от 20 декабря 2026 года на объединённом дереве `37f2f0a`.
+
+```json
+{"timestamp":"2026-12-20T17:51:24.602Z","level":"Information","event_id":7101,"correlation_id":"51b4c7a1a4184752807ab9fb68c0c687","job_id":"dd184cd7-4eb2-4376-999f-17a477da5d2b","operation":"CREATE_BOOKING","outcome":"Started","error_code":null}
+{"timestamp":"2026-12-20T17:51:24.673Z","level":"Warning","event_id":7102,"correlation_id":"51b4c7a1a4184752807ab9fb68c0c687","job_id":"dd184cd7-4eb2-4376-999f-17a477da5d2b","operation":"CREATE_BOOKING","outcome":"Interrupted","error_code":"EXECUTION_INTERRUPTED"}
+```
+
+```text
+job_id=dd184cd7-4eb2-4376-999f-17a477da5d2b status=FAILED error_code=PROCESSING_INTERRUPTED
+```
